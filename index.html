@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0A0A0F">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cinta 25">
+<link rel="manifest" href="manifest.json">
+<title>Protocolo 25 MIN</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0A0A0F;
+    --panel: #13131C;
+    --border: #22222F;
+    --c1: #FF4D1C;   /* coral fire */
+    --c2: #FF9F1C;   /* amber */
+    --c3: #2EC4B6;   /* teal peak */
+    --c4: #1CB8FF;   /* blue cool */
+    --text: #F0F0F8;
+    --muted: #55556A;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'Barlow', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0;
+    overflow-x: hidden;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    width: 100%;
+    padding: 18px 20px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    background: var(--panel);
+    position: sticky; top: 0; z-index: 10;
+  }
+
+  .header h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.5rem;
+    letter-spacing: 0.12em;
+    color: var(--c1);
+  }
+
+  .total-badge {
+    background: var(--border);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+
+  /* ── MAIN CLOCK AREA ── */
+  .clock-section {
+    width: 100%;
+    max-width: 420px;
+    padding: 24px 20px 0;
+    text-align: center;
+  }
+
+  /* Progress arc */
+  .arc-wrap {
+    position: relative;
+    width: 220px;
+    height: 220px;
+    margin: 0 auto 16px;
+  }
+
+  .arc-wrap svg {
+    width: 100%; height: 100%;
+    transform: rotate(-90deg);
+  }
+
+  .arc-bg { fill: none; stroke: var(--border); stroke-width: 10; }
+  .arc-fg { fill: none; stroke-width: 10; stroke-linecap: round;
+             transition: stroke-dashoffset 1s linear, stroke 0.5s; }
+
+  .clock-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  .time-display {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 3.8rem;
+    line-height: 1;
+    letter-spacing: 0.04em;
+    color: var(--text);
+  }
+
+  .time-label {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  /* ── PHASE CARD ── */
+  .phase-card {
+    width: 100%;
+    max-width: 420px;
+    margin: 0 20px;
+    padding: 20px;
+    background: var(--panel);
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.4s;
+  }
+
+  .phase-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--phase-color, var(--c1));
+    transition: background 0.4s;
+  }
+
+  .phase-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .phase-num {
+    width: 32px; height: 32px;
+    background: var(--phase-color, var(--c1));
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem;
+    color: #000;
+    flex-shrink: 0;
+    transition: background 0.4s;
+  }
+
+  .phase-range {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.4rem;
+    letter-spacing: 0.06em;
+    color: var(--text);
+  }
+
+  .phase-remaining {
+    margin-left: auto;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+  }
+
+  .phase-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .stat-box {
+    background: var(--bg);
+    border-radius: 12px;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+  }
+
+  .stat-box .sl {
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  .stat-box .sv {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    line-height: 1;
+    color: var(--phase-color, var(--c1));
+    transition: color 0.4s;
+  }
+
+  .stat-box .su {
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .phase-msg {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text);
+    background: var(--bg);
+    border-radius: 10px;
+    padding: 10px 14px;
+    border-left: 3px solid var(--phase-color, var(--c1));
+    transition: border-color 0.4s;
+  }
+
+  /* ── PHASE PROGRESS BAR ── */
+  .phase-bar-wrap {
+    width: 100%;
+    max-width: 420px;
+    padding: 14px 20px 0;
+    display: flex;
+    gap: 5px;
+  }
+
+  .bar-seg {
+    flex: 1;
+    height: 5px;
+    border-radius: 3px;
+    background: var(--border);
+    transition: background 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .bar-seg.done { background: var(--muted); }
+  .bar-seg.active::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--phase-color, var(--c1));
+    transform-origin: left;
+    animation: none;
+  }
+  .bar-seg.active { background: var(--border); }
+  .bar-seg-fill {
+    height: 100%;
+    border-radius: 3px;
+    background: var(--phase-color, var(--c1));
+    transition: width 1s linear, background 0.4s;
+  }
+
+  /* ── NEXT PHASE PREVIEW ── */
+  .next-wrap {
+    width: 100%;
+    max-width: 420px;
+    padding: 12px 20px 0;
+  }
+
+  .next-card {
+    background: var(--panel);
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    opacity: 0.6;
+  }
+
+  .next-label {
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .next-info {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1rem;
+    letter-spacing: 0.06em;
+    color: var(--text);
+  }
+
+  .next-arrow { margin-left: auto; color: var(--muted); font-size: 1.2rem; }
+
+  /* ── CONTROLS ── */
+  .controls {
+    width: 100%;
+    max-width: 420px;
+    padding: 20px 20px 32px;
+    display: flex;
+    gap: 10px;
+  }
+
+  .btn {
+    flex: 1;
+    padding: 16px 10px;
+    border: none;
+    border-radius: 16px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    transition: transform 0.1s, opacity 0.2s;
+  }
+
+  .btn:active { transform: scale(0.96); }
+
+  .btn-play {
+    background: var(--c1);
+    color: #000;
+    flex: 2;
+  }
+
+  .btn-reset {
+    background: var(--border);
+    color: var(--muted);
+  }
+
+  .btn-skip {
+    background: var(--border);
+    color: var(--text);
+  }
+
+  /* ── COMPLETED SCREEN ── */
+  .done-screen {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 24px;
+    text-align: center;
+    gap: 16px;
+    width: 100%;
+    max-width: 420px;
+  }
+
+  .done-screen.visible { display: flex; }
+
+  .done-icon {
+    font-size: 4rem;
+    animation: bounce 0.6s ease;
+  }
+
+  @keyframes bounce {
+    0%,100% { transform: scale(1); }
+    50% { transform: scale(1.3); }
+  }
+
+  .done-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.8rem;
+    letter-spacing: 0.08em;
+    color: var(--c3);
+    line-height: 1;
+  }
+
+  .done-sub {
+    font-size: 0.9rem;
+    color: var(--muted);
+    max-width: 280px;
+    line-height: 1.5;
+  }
+
+  /* ── PULSE ANIMATION on transition ── */
+  @keyframes pulse-ring {
+    0%   { box-shadow: 0 0 0 0 rgba(255,77,28,0.4); }
+    70%  { box-shadow: 0 0 0 24px rgba(255,77,28,0); }
+    100% { box-shadow: 0 0 0 0 rgba(255,77,28,0); }
+  }
+
+  .phase-card.transitioning { animation: pulse-ring 0.6s ease; }
+
+  /* ── ACTIVE GLOW ── */
+  .active-glow {
+    box-shadow: 0 0 32px rgba(255,77,28,0.08);
+    transition: box-shadow 0.5s;
+  }
+
+  /* Countdown flash */
+  @keyframes flash {
+    0%,100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+  .flashing { animation: flash 0.5s ease 3; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🏃 PROTOCOLO 25 MIN</h1>
+  <div class="total-badge" id="totalElapsed">00:00 / 25:00</div>
+</div>
+
+<div id="mainContent">
+  <div class="clock-section">
+    <div class="arc-wrap">
+      <svg viewBox="0 0 100 100">
+        <circle class="arc-bg" cx="50" cy="50" r="44"/>
+        <circle class="arc-fg" id="arcFg" cx="50" cy="50" r="44"
+          stroke-dasharray="276.46"
+          stroke-dashoffset="0"
+          stroke="var(--c1)"/>
+      </svg>
+      <div class="clock-center">
+        <div class="time-display" id="timeDisplay">05:00</div>
+        <div class="time-label" id="timeLabel">FASE 1 · RESTANTE</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="width:100%;max-width:420px;padding:0 20px 14px;">
+    <div class="phase-card active-glow" id="phaseCard">
+      <div class="phase-header">
+        <div class="phase-num" id="phaseNum">1</div>
+        <div class="phase-range" id="phaseRange">MIN 1-5</div>
+        <div class="phase-remaining" id="phaseRem">5 MIN</div>
+      </div>
+      <div class="phase-stats">
+        <div class="stat-box">
+          <div class="sl">Inclinación</div>
+          <div class="sv" id="statIncl">5</div>
+          <div class="su">grados</div>
+        </div>
+        <div class="stat-box">
+          <div class="sl">Velocidad</div>
+          <div class="sv" id="statVel">3.0</div>
+          <div class="su">km/h</div>
+        </div>
+      </div>
+      <div class="phase-msg" id="phaseMsg">Activamos el cuerpo y subimos pulsaciones.</div>
+    </div>
+  </div>
+
+  <div class="phase-bar-wrap" id="phaseBarWrap">
+    <!-- generated by JS -->
+  </div>
+
+  <div class="next-wrap" id="nextWrap">
+    <div class="next-card">
+      <div>
+        <div class="next-label">Siguiente fase</div>
+        <div class="next-info" id="nextInfo">MIN 5-10 · Inc 8 · Vel 3.8</div>
+      </div>
+      <div class="next-arrow">›</div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="btn btn-reset" onclick="resetWorkout()">↺ RESET</button>
+    <button class="btn btn-play" id="playBtn" onclick="togglePlay()">▶ INICIAR</button>
+    <button class="btn btn-skip" onclick="skipPhase()">SALTAR ›</button>
+  </div>
+</div>
+
+<div class="done-screen" id="doneScreen">
+  <div class="done-icon">🔥</div>
+  <div class="done-title">¡COMPLETADO!</div>
+  <div class="done-sub">Hiciste los 25 minutos completos. Eso es lo que marca la diferencia.</div>
+  <button class="btn btn-play" style="width:100%;max-width:300px;margin-top:16px;" onclick="resetWorkout()">↺ REPETIR PROTOCOLO</button>
+</div>
+
+<script>
+const PHASES = [
+  { num: 1, label: 'MIN 1-5',   incl: 5,  vel: 3.0, msg: 'Activamos el cuerpo y subimos pulsaciones.',  color: '#FF9F1C', duration: 300 },
+  { num: 2, label: 'MIN 5-10',  incl: 8,  vel: 3.8, msg: 'Empieza el trabajo real.',                     color: '#FF6B35', duration: 300 },
+  { num: 3, label: 'MIN 10-15', incl: 11, vel: 4.0, msg: 'Zona de máxima quema. 🔥 Aguanta.',            color: '#FF4D1C', duration: 300 },
+  { num: 4, label: 'MIN 15-20', incl: 9,  vel: 3.0, msg: 'Recupera… pero no pares.',                     color: '#2EC4B6', duration: 300 },
+  { num: 5, label: 'MIN 20-25', incl: 12, vel: 4.0, msg: 'El tramo que marca la diferencia. ¡Última!',   color: '#1CB8FF', duration: 300 },
+];
+
+const TOTAL = 25 * 60; // 1500 s
+const ARC_CIRC = 276.46;
+
+// ── State ──────────────────────────────────────────────────────────────────
+// startTs   : Date.now() when the workout began (wall-clock anchor)
+// pausedAt  : Date.now() when paused (null = not paused)
+// pausedMs  : accumulated paused milliseconds
+// running   : bool
+let startTs   = null;
+let pausedAt  = null;
+let pausedMs  = 0;
+let running   = false;
+let ticker    = null;
+let lastPhase = -1; // to detect phase transitions for vibrate/animate
+
+// ── Helpers ────────────────────────────────────────────────────────────────
+function fmt(s) {
+  s = Math.max(0, Math.floor(s));
+  const m = Math.floor(s / 60);
+  const sec = s % 60;
+  return String(m).padStart(2,'0') + ':' + String(sec).padStart(2,'0');
+}
+
+function setPhaseColor(color) {
+  document.documentElement.style.setProperty('--phase-color', color);
+}
+
+// Returns how many seconds have elapsed since workout start (accounting for pauses)
+function elapsedSeconds() {
+  if (startTs === null) return 0;
+  const wallMs = Date.now() - startTs - pausedMs;
+  return Math.max(0, wallMs / 1000);
+}
+
+// Given totalElapsed seconds, resolve which phase we're in and how many
+// seconds remain in that phase.
+function resolveState(elapsed) {
+  let acc = 0;
+  for (let i = 0; i < PHASES.length; i++) {
+    acc += PHASES[i].duration;
+    if (elapsed < acc) {
+      const phaseStart = acc - PHASES[i].duration;
+      const timeLeft = acc - elapsed;
+      return { phaseIdx: i, timeLeft };
+    }
+  }
+  // Past end
+  return { phaseIdx: PHASES.length - 1, timeLeft: 0, done: true };
+}
+
+// ── UI ─────────────────────────────────────────────────────────────────────
+function buildBars(phaseIdx, timeLeft) {
+  const wrap = document.getElementById('phaseBarWrap');
+  wrap.innerHTML = '';
+  PHASES.forEach((p, i) => {
+    const seg = document.createElement('div');
+    seg.className = 'bar-seg';
+    if (i < phaseIdx) seg.classList.add('done');
+    else if (i === phaseIdx) seg.classList.add('active');
+    const fill = document.createElement('div');
+    fill.className = 'bar-seg-fill';
+    fill.style.background = p.color;
+    let pct = 0;
+    if (i < phaseIdx) pct = 100;
+    else if (i === phaseIdx) pct = ((p.duration - timeLeft) / p.duration) * 100;
+    fill.style.width = pct + '%';
+    seg.appendChild(fill);
+    wrap.appendChild(seg);
+  });
+}
+
+function updateUI() {
+  const elapsed = elapsedSeconds();
+  const { phaseIdx, timeLeft, done } = resolveState(elapsed);
+
+  if (done && running) {
+    finish();
+    return;
+  }
+
+  const ph = PHASES[phaseIdx];
+  setPhaseColor(ph.color);
+
+  // Phase transition detection
+  if (phaseIdx !== lastPhase && lastPhase !== -1) {
+    const card = document.getElementById('phaseCard');
+    card.classList.remove('transitioning');
+    void card.offsetWidth;
+    card.classList.add('transitioning');
+    if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+  }
+  lastPhase = phaseIdx;
+
+  document.getElementById('timeDisplay').textContent = fmt(timeLeft);
+  document.getElementById('timeLabel').textContent = `FASE ${ph.num} · RESTANTE`;
+  document.getElementById('phaseNum').textContent = ph.num;
+  document.getElementById('phaseNum').style.background = ph.color;
+  document.getElementById('phaseRange').textContent = ph.label;
+  document.getElementById('phaseRem').textContent = Math.ceil(timeLeft / 60) + ' MIN';
+  document.getElementById('statIncl').textContent = ph.incl;
+  document.getElementById('statVel').textContent = ph.vel.toFixed(1);
+  document.getElementById('phaseMsg').textContent = ph.msg;
+  document.getElementById('totalElapsed').textContent = fmt(elapsed) + ' / 25:00';
+
+  // Arc
+  const frac = timeLeft / ph.duration;
+  document.getElementById('arcFg').style.strokeDashoffset = ARC_CIRC * frac;
+  document.getElementById('arcFg').style.stroke = ph.color;
+
+  // Next phase
+  if (phaseIdx < PHASES.length - 1) {
+    const np = PHASES[phaseIdx + 1];
+    document.getElementById('nextInfo').textContent =
+      `${np.label} · Inc ${np.incl} · Vel ${np.vel}`;
+    document.getElementById('nextWrap').style.display = '';
+  } else {
+    document.getElementById('nextWrap').style.display = 'none';
+  }
+
+  buildBars(phaseIdx, timeLeft);
+
+  // Flash last 10 s of each phase
+  if (timeLeft <= 10 && running) {
+    const td = document.getElementById('timeDisplay');
+    td.classList.remove('flashing');
+    void td.offsetWidth;
+    td.classList.add('flashing');
+  }
+}
+
+function finish() {
+  clearInterval(ticker);
+  running = false;
+  document.getElementById('mainContent').style.display = 'none';
+  document.getElementById('doneScreen').classList.add('visible');
+  if (navigator.vibrate) navigator.vibrate([300, 100, 300, 100, 500]);
+}
+
+// ── Controls ───────────────────────────────────────────────────────────────
+function togglePlay() {
+  const btn = document.getElementById('playBtn');
+
+  if (!running) {
+    // Start or resume
+    if (startTs === null) {
+      // First start
+      startTs = Date.now();
+      lastPhase = -1;
+    } else {
+      // Resume: add the paused duration to offset
+      pausedMs += Date.now() - pausedAt;
+      pausedAt = null;
+    }
+    running = true;
+    btn.textContent = '⏸ PAUSAR';
+    btn.style.background = '#333348';
+    btn.style.color = '#F0F0F8';
+    ticker = setInterval(updateUI, 250); // 250 ms for smooth display
+  } else {
+    // Pause
+    running = false;
+    pausedAt = Date.now();
+    clearInterval(ticker);
+    btn.textContent = '▶ CONTINUAR';
+    btn.style.background = 'var(--c1)';
+    btn.style.color = '#000';
+  }
+}
+
+function skipPhase() {
+  if (!running && startTs === null) return; // not started yet
+  const elapsed = elapsedSeconds();
+  const { phaseIdx, timeLeft, done } = resolveState(elapsed);
+  if (done || phaseIdx >= PHASES.length - 1) return;
+
+  // Advance startTs backward so the next phase starts now
+  // i.e. add timeLeft seconds to "elapsed" by subtracting from startTs
+  startTs -= timeLeft * 1000;
+  updateUI();
+}
+
+function resetWorkout() {
+  clearInterval(ticker);
+  running   = false;
+  startTs   = null;
+  pausedAt  = null;
+  pausedMs  = 0;
+  lastPhase = -1;
+
+  const btn = document.getElementById('playBtn');
+  btn.textContent = '▶ INICIAR';
+  btn.style.background = 'var(--c1)';
+  btn.style.color = '#000';
+
+  document.getElementById('mainContent').style.display = '';
+  document.getElementById('doneScreen').classList.remove('visible');
+  updateUI();
+}
+
+// ── Persistence (survive page reload) ─────────────────────────────────────
+const SAVE_KEY = 'cinta25_state';
+
+function saveState() {
+  if (startTs === null) { localStorage.removeItem(SAVE_KEY); return; }
+  localStorage.setItem(SAVE_KEY, JSON.stringify({
+    startTs,
+    pausedMs,
+    pausedAt,   // null or timestamp; if page reloaded while paused we keep it
+    running
+  }));
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return;
+    const s = JSON.parse(raw);
+    startTs  = s.startTs;
+    pausedMs = s.pausedMs || 0;
+
+    if (s.running) {
+      // Was running when page closed — resume automatically
+      running  = true;
+      pausedAt = null;
+      const btn = document.getElementById('playBtn');
+      btn.textContent = '⏸ PAUSAR';
+      btn.style.background = '#333348';
+      btn.style.color = '#F0F0F8';
+      ticker = setInterval(updateUI, 250);
+    } else {
+      // Was paused — restore paused state
+      running  = false;
+      // If pausedAt was saved use it; otherwise freeze at current elapsed
+      pausedAt = s.pausedAt || Date.now();
+      const btn = document.getElementById('playBtn');
+      btn.textContent = '▶ CONTINUAR';
+      btn.style.background = 'var(--c1)';
+      btn.style.color = '#000';
+    }
+  } catch(e) {
+    localStorage.removeItem(SAVE_KEY);
+  }
+}
+
+// Patch state-changing functions to auto-save
+const _togglePlay = togglePlay;
+window.togglePlay = function() { _togglePlay(); saveState(); };
+
+const _skipPhase = skipPhase;
+window.skipPhase = function() { _skipPhase(); saveState(); };
+
+const _resetWorkout = resetWorkout;
+window.resetWorkout = function() { _resetWorkout(); localStorage.removeItem(SAVE_KEY); };
+
+// Save every second while running
+setInterval(() => { if (running) saveState(); }, 1000);
+
+// ── Visibility change ──────────────────────────────────────────────────────
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && running) updateUI();
+});
+
+// ── Service Worker ─────────────────────────────────────────────────────────
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+
+// ── Init ───────────────────────────────────────────────────────────────────
+loadState();
+updateUI();
+</script>
+</body>
+</html>

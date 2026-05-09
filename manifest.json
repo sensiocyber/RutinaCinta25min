@@ -1,0 +1,18 @@
+{
+  "name": "Protocolo 25 MIN — Cinta",
+  "short_name": "Cinta 25",
+  "description": "Sigue tu protocolo de caminata en inclinación de 25 minutos.",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0A0A0F",
+  "theme_color": "#0A0A0F",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='80' fill='%230A0A0F'/><text x='256' y='320' font-size='280' text-anchor='middle' fill='%23FF4D1C'>🏃</text></svg>",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
